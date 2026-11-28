@@ -45,6 +45,7 @@
 </dialog>
 <script src="./cards-data.js"></script>
 <script>"use strict";
+(async()=>{
 
 const labels = {1:"Monster",2:"Item",3:"Spell",4:"Impact",5:"Flag",6:"Impact Monster"};
 const stats = [["size","Size"],["power","Power"],["defense","Defense"],["critical","Critical"]];
@@ -66,7 +67,16 @@ function savedCards() {
     return [];
   }
 }
-const catalog = [...new Map([...window.catalog, ...savedCards()].map(card => [String(card.id), card])).values()];
+let catalogSource='Offline GitHub snapshot (may be outdated)';
+let published=window.catalog||[];
+try{
+ const r=await fetch('https://jkldzdkvglprbgalxxqx.supabase.co/rest/v1/rpc/catalog_snapshot',{method:'POST',cache:'no-store',headers:{apikey:'sb_publishable_yQtyXouG1W1IrUMAdPZU1g_niDk-FCf','Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(10000)});
+ if(!r.ok)throw Error('HTTP '+r.status);
+ const s=await r.json();if(!Array.isArray(s.cards)||!s.cards.length||!Number.isSafeInteger(s.version))throw Error('Invalid catalog');
+ published=s.cards;catalogSource='Live Supabase · revision '+s.version;
+}catch(e){console.warn('Using GitHub fallback',e.message);}
+const sourceLabel=document.createElement('p');sourceLabel.className='muted';sourceLabel.textContent=catalogSource;document.querySelector('.hero').append(sourceLabel);
+const catalog = published;
 const cards = byId("cards");
 const index = new Map(catalog.map(card => [card.id, card]));
 
@@ -295,6 +305,7 @@ form.addEventListener("submit", async event => {
 });
 render();
 showDetails();
+})().catch(e=>{console.error(e);document.getElementById("count").textContent="Unable to load cards";});
 </script>
 </body>
 </html>
