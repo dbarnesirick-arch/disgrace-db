@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "product": "disgrace-buddyfight",
+  "channel": "stable",
+  "latest_version": "0.4.0",
+  "release_status": "baseline_only",
+  "minimum_catalog_revision": 3,
+  "engine_baseline": "Hashveld Phase 7B.3 + Stage 3D.3",
+  "notes": "Stage 4A introduces release checks only. No downloadable executable update has been published. Card database and artwork updates remain independent.",
+  "packages": []
+}
