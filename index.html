@@ -70,7 +70,7 @@ function savedCards() {
 let catalogSource='Offline GitHub snapshot (may be outdated)';
 let published=window.catalog||[];
 try{
- const r=await fetch('https://jkldzdkvglprbgalxxqx.supabase.co/rest/v1/rpc/catalog_snapshot',{method:'POST',cache:'no-store',headers:{apikey:'sb_publishable_yQtyXouG1W1IrUMAdPZU1g_niDk-FCf','Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(10000)});
+ const r=await fetch('https://jkldzdkvglprbgalxxqx.supabase.co/rest/v1/rpc/catalog_snapshot_v2',{method:'POST',cache:'no-store',headers:{apikey:'sb_publishable_yQtyXouG1W1IrUMAdPZU1g_niDk-FCf','Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(10000)});
  if(!r.ok)throw Error('HTTP '+r.status);
  const s=await r.json();if(!Array.isArray(s.cards)||!s.cards.length||!Number.isSafeInteger(s.version))throw Error('Invalid catalog');
  published=s.cards;catalogSource='Live Supabase · revision '+s.version;
