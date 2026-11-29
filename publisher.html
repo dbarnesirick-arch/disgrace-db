@@ -45,7 +45,7 @@ async function cloudRequest(path,{method='GET',token='',body,headers={}}={}){
  let t=await r.text(),data;try{data=JSON.parse(t)}catch{data=t}
  if(!r.ok){const e=new Error(data?.message||data?.msg||data?.error_description||('HTTP '+r.status));e.httpStatus=r.status;throw e;}return data;
 }
-async function cloudSnapshot(){return cloudRequest('/rest/v1/rpc/catalog_snapshot',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});}
+async function cloudSnapshot(){return cloudRequest('/rest/v1/rpc/catalog_snapshot_v2',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});}
 async function signIn(){
  if(busy)return;busy=true;controls();accessToken='';
  try{
