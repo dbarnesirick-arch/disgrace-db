@@ -2,10 +2,18 @@
   "schema_version": 1,
   "product": "disgrace-buddyfight",
   "channel": "stable",
-  "latest_version": "0.4.0",
-  "release_status": "baseline_only",
+  "latest_version": "0.4.1",
+  "release_status": "available",
   "minimum_catalog_revision": 3,
   "engine_baseline": "Hashveld Phase 7B.3 + Stage 3D.3",
-  "notes": "Stage 4A introduces release checks only. No downloadable executable update has been published. Card database and artwork updates remain independent.",
-  "packages": []
+  "notes": "Initial online distribution test of Windows v0.4.1. Hosted asset verified against the developer's candidate manifest. Card database and artwork updates remain independent. Community publishing friend-side testing remains pending.",
+  "packages": [
+    {
+      "platform": "windows-x64",
+      "version": "0.4.1",
+      "url": "https://github.com/dbarnesirick-arch/disgrace-db/releases/download/v0.4.1/Disgrace-Windows-x64.zip",
+      "sha256": "b9576276dbe1cfddb7818a7131cf84006ca8c5dda72450d48f7b6d9743e2eb52",
+      "size": 80359527
+    }
+  ]
 }
