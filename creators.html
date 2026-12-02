@@ -21,7 +21,7 @@ const $=id=>document.getElementById(id);let token='',busy=false;
 async function api(path,body,auth=false){const response=await fetch(BASE+path,{method:'POST',cache:'no-store',headers:{apikey:KEY,'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});const raw=await response.text();let data;try{data=JSON.parse(raw)}catch{data=null}if(!response.ok){throw Error(data?.message||data?.msg||data?.error_description||('Request failed: '+response.status))}return data}
 const rpc=(name,body={})=>api('/rest/v1/rpc/'+name,body,true);
 function reset(){resetBulk();resetEditor();token='';$('login').hidden=false;$('account').hidden=true;$('admin').hidden=true;$('request').hidden=true;for(const id of ['requests','approved','suspended'])$(id).replaceChildren();$('status').textContent='';$('gate').hidden=true;$('community-status').textContent='Sign in to see whether community publishing is available.';}
-async function act(fn){if(busy)return;busy=true;$('message').textContent='';document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){$('message').textContent=e.message}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);editorButtons();bulkButtons()}}
+async function act(fn){if(busy)return;busy=true;$('message').textContent='';document.querySelectorAll('button').forEach(b=>b.disabled=true);for(const id of [...bulkFields,'bulk-approve'])$(id).disabled=true;try{await fn()}catch(e){$('message').textContent=e.message}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);editorButtons();for(const id of [...bulkFields,'bulk-approve'])$(id).disabled=false;bulkButtons()}}
 async function load(){
  const s=await rpc('creator_status');
  $('login').hidden=true;$('account').hidden=false;
@@ -104,7 +104,7 @@ function parseCommunityText(raw,extension){
   if(!fields.CardName||fields.CardType===undefined)throw Error('Card '+source+' (line '+line+'): missing '+(!fields.CardName?'CardName':'CardType')+'.');
   const tags=typeof effect==='string'?effect.split('\n').map(x=>x.trim()).filter(Boolean).at(-1)||'':'';
   const attrs=typeof fields.CardAttributes==='string'?fields.CardAttributes.split(','):tags.includes('/')&&/^\(?[^()[\].:!?\n]+(?:\/[^()[\].:!?\n]+)+\)?$/.test(tags)?tags.replace(/^\(|\)$/g,'').split('/'):[];
-  const row={id:source,name:fields.CardName,type:fields.CardType,effect,flavor:fields.CardFlavor??'',attributes:attrs};
+  const row={id:source,name:fields.CardName,type:fields.CardType,flavor:fields.CardFlavor??'',attributes:attrs};if(Object.hasOwn(fields,'CardText'))row.effect=effect;
   for(const [k,v] of [['size','CardSize'],['power','CardPower'],['critical','CardCrit'],['defense','CardDefense']])if(fields[v]!==undefined)row[k]=fields[v];
   if(row.critical===undefined&&fields.CardCritical!==undefined)row.critical=fields.CardCritical;
   return row;
@@ -125,7 +125,7 @@ function normalizeCommunityRows(records,world){
   const typeNames={'monster':1,'item':2,'spell':3,'impact':4,'flag':5,'impact monster':6};
   const type=typeof typeValue==='string'&&Object.hasOwn(typeNames,typeValue.toLowerCase().trim())?typeNames[typeValue.toLowerCase().trim()]:Number(typeValue);
   if(!name||name.length>250)error('missing or invalid name.');
-  if(![1,2,3,4,5,6].includes(type))error('missing or invalid card type.');
+  if(!['number','string'].includes(typeof typeValue)||!([1,2,3,4,5,6].includes(type)))error('missing or invalid card type.');
   const effect=raw.effect??raw.description??'',flavor=raw.flavor??'';
   if(typeof effect!=='string'||typeof flavor!=='string'||effect.length>24000||flavor.length>24000)error('invalid or oversized effect/flavor text.');
   const attributes=raw.attributes??[];if(!Array.isArray(attributes)||attributes.some(x=>typeof x!=='string'))error('attributes must be an array of strings.');
