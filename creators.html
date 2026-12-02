@@ -77,7 +77,7 @@ let bulkStage=null;
 const bulkFields=['bulk-world','bulk-key','bulk-file','bulk-paste','bulk-art','bulk-updates','bulk-placement','bulk-start'];
 function bulkButtons(){$('bulk-publish').disabled=busy||!bulkStage?.canPublish||!$('bulk-approve').checked;}
 function clearBulk(){bulkStage=null;$('bulk-results').hidden=true;$('bulk-approve').checked=false;$('bulk-list').replaceChildren();$('bulk-status').textContent='';bulkButtons();}
-function resetBulk(){clearBulk();for(const id of bulkFields){const e=$(id);if(e.type==='checkbox')e.checked=false;else e.value='';}$('bulk-editor').hidden=false;}
+function resetBulk(){clearBulk();for(const id of bulkFields){const e=$(id);if(e.type==='checkbox')e.checked=false;else e.value=id==='bulk-placement'?'start':'';}$('bulk-editor').hidden=false;}
 const basename=name=>name.split('/').at(-1);
 function fail(message){throw Error(message)}
 const crcTable=Uint32Array.from({length:256},(_,n)=>{let c=n;for(let i=0;i<8;i++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0;});function crc32(bytes){let c=0xFFFFFFFF;for(const x of bytes)c=crcTable[(c^x)&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
