@@ -8,11 +8,11 @@
 <section><h2>Community publishing</h2><p id="community-status">Sign in to see whether community publishing is available.</p><div id="gate" hidden><p>Community publishing is available to approved creators. Older builds can still download Hashveld and Forayha, but require an upgrade to see community cards. Disabling pauses new creator publishing without removing existing cards.</p><button id="gate-toggle">Change publishing status</button></div></section><section id="card-editor" hidden><h2>Create or edit a community card</h2><p>Published cards are visible to every player. Choose New card or one of your own published cards. Cards retain their permanent IDs when edited. Effects are manual until separately implemented in the simulator.</p>
 <p id="editor-status" role="status"></p><label>Card to edit<select id="own-card"><option value="">New card</option></select></label><button id="new-community-card" type="button">New card</button>
 <form id="community-form"><label>Card name<input id="c-name" required maxlength="250"></label><label>World / archetype<input id="c-world" required maxlength="120" placeholder="Your custom world"></label><label>Card type<select id="c-type"><option value="1">Monster</option><option value="2">Item</option><option value="3">Spell</option><option value="4">Impact</option><option value="5">Flag</option><option value="6">Impact Monster</option></select></label><div class="stat-grid" id="stat-grid"><label>Size<input id="c-size" type="number" min="0" max="2147483647" step="1" value="0"></label><label>Power<input id="c-power" type="number" min="0" max="2147483647" step="1" value="0"></label><label>Critical<input id="c-critical" type="number" min="0" max="2147483647" step="1" value="0"></label><label>Defense<input id="c-defense" type="number" min="0" max="2147483647" step="1" value="0"></label></div><label>Attributes (comma-separated)<input id="c-attributes" maxlength="12000"></label><label>Card effect / costs<textarea id="c-effect" rows="8" maxlength="24000"></textarea></label><label>Flavor text<textarea id="c-flavor" rows="3" maxlength="24000"></textarea></label><label>Artwork (optional; PNG, JPG or WebP, up to 5 MiB)<input id="c-art" type="file" accept="image/png,image/jpeg,image/webp"></label><img id="c-preview" alt="Card artwork preview" hidden><p><small>For an existing card, leaving artwork empty retains the current image. Card type and world are fixed after first publication.</small></p><button id="review-community-card" type="submit">Review card</button></form>
-<div id="card-review" hidden><h3>Review before publishing</h3><pre id="card-review-text"></pre><label class="check"><input id="c-approve" type="checkbox"> I approve publishing this card to the shared catalog.</label><button id="publish-community-card" disabled>Publish reviewed card</button></div></section><section id="bulk-editor" hidden><h2>Import a community archetype</h2><p>Upload a TXT file with CardStat definitions or a JSON card array. Source IDs are local references, not official database IDs. The server assigns your own permanent IDs.</p>
-<label>World / archetype<input id="bulk-world" required maxlength="120" placeholder="Your custom world"></label><label>Stable import key<input id="bulk-key" required maxlength="80" placeholder="e.g. my-dragon-deck"><small>Use the same key and source IDs when updating the same set. A different key creates a separate set.</small></label>
+<div id="card-review" hidden><h3>Review before publishing</h3><pre id="card-review-text"></pre><label class="check"><input id="c-approve" type="checkbox"> I approve publishing this card to the shared catalog.</label><button id="publish-community-card" disabled>Publish reviewed card</button></div></section><section id="bulk-editor"><h2>Batch Import &amp; Publish</h2><p>Everyone can review TXT or JSON definitions. Sign in to publish with your account permissions. Custom worlds receive creator-owned permanent IDs. Existing official worlds use published IDs and require existing administrator permission.</p>
+<label>World / archetype<input id="bulk-world" required maxlength="120" placeholder="Your custom world"></label><label>Stable import key<input id="bulk-key" required maxlength="80" placeholder="e.g. my-dragon-deck"><small>For custom worlds, reuse this key and source IDs to update the same set. Existing official worlds do not need a key.</small></label>
 <label>Card definitions<input id="bulk-file" type="file" accept=".txt,.json"></label><p><small>If the browser cannot read your file, open it in a text editor and paste its contents below instead.</small></p><label>Or paste card definitions (TXT / JSON)<textarea id="bulk-paste" rows="7" placeholder="Paste CardStat definitions or a JSON array here"></textarea></label><label>Optional artwork (multiple PNG/JPG/WebP files named by source ID, e.g. n65.png)<input id="bulk-art" type="file" multiple accept=".png,.jpg,.jpeg,.webp"></label>
-<label class="check"><input id="bulk-updates" type="checkbox"> Allow updates to previously published cards from this import key.</label>
-<button id="bulk-review" type="button">Review import</button><p id="bulk-status" role="status" aria-live="polite"></p><div id="bulk-results" hidden><h3>Review every card</h3><div id="bulk-list"></div><label class="check"><input id="bulk-approve" type="checkbox"> I approve this batch and any listed updates to my own cards.</label><button id="bulk-publish" disabled>Publish reviewed batch</button></div><p><small>Up to 250 cards and 2 MiB of definition text per batch. No code executes. Artwork is uploaded before card publication; failed publishing can leave reserved IDs and uploaded images for retry. Existing artwork is retained unless replaced.</small></p></section><p id="message" role="status" aria-live="polite"></p>
+<label class="check"><input id="bulk-updates" type="checkbox"> Allow updates to existing cards I am authorized to manage. Official card names remain unchanged.</label>
+<button id="bulk-review" type="button">Review import</button><p id="bulk-status" role="status" aria-live="polite"></p><div id="bulk-results" hidden><h3>Review every card</h3><div id="bulk-list"></div><label class="check"><input id="bulk-approve" type="checkbox"> I approve this batch and any listed authorized updates.</label><button id="bulk-publish" disabled>Publish reviewed batch</button></div><p><small>Up to 250 cards and 2 MiB of definition text per batch. No code executes. Artwork is uploaded before card publication; failed publishing can leave reserved IDs and uploaded images for retry. Existing artwork is retained unless replaced.</small></p></section><p id="message" role="status" aria-live="polite"></p>
 <script src="./disgrace-auth.js"></script>
 <script>
 'use strict';
@@ -31,7 +31,7 @@ async function load(){
  for(const id of ['requests','approved','suspended'])$(id).replaceChildren();
  const community=await rpc('community_info');$('community-status').textContent=community.enabled?'Community publishing enabled. Approved creators may publish here or from a compatible game.':'Community publishing locked. Existing cards remain available.';$('gate').hidden=!community.administrator;$('gate-toggle').textContent=community.enabled?'Disable community publishing':'Enable community publishing';$('gate-toggle').onclick=()=>act(async()=>{const enable=!community.enabled;if(enable&&!confirm('Enable community publishing? Confirm your game supports community cards. Published cards will be publicly visible.'))return;if(!enable&&!confirm('Pause community publishing? Existing published cards will remain available.'))return;await rpc('set_community_enabled',{p_enabled:enable});await load();$('message').textContent=enable?'Community publishing enabled.':'Community publishing paused.'});
  await loadEditor(community);
- clearBulk();$('bulk-editor').hidden=!editorAllowed;
+ clearBulk();$('bulk-editor').hidden=false;
  if(s.role!=='administrator')return;
  const rows=await rpc('creator_requests');
  for(const [state,id,empty] of [['pending','requests','No pending requests.'],['approved','approved','No approved creators.'],['suspended','suspended','No suspended creators.']]){
@@ -74,12 +74,12 @@ $('publish-community-card').onclick=()=>act(async()=>{if(!reviewedCard||!$('c-ap
 
 let bulkStage=null;
 const bulkFields=['bulk-world','bulk-key','bulk-file','bulk-paste','bulk-art','bulk-updates'];
-function bulkButtons(){$('bulk-publish').disabled=busy||!editorAllowed||!bulkStage||!$('bulk-approve').checked;}
+function bulkButtons(){$('bulk-publish').disabled=busy||!bulkStage?.canPublish||!$('bulk-approve').checked;}
 function clearBulk(){bulkStage=null;$('bulk-results').hidden=true;$('bulk-approve').checked=false;$('bulk-list').replaceChildren();$('bulk-status').textContent='';bulkButtons();}
-function resetBulk(){clearBulk();for(const id of bulkFields){const e=$(id);if(e.type==='checkbox')e.checked=false;else e.value='';}$('bulk-editor').hidden=true;}
+function resetBulk(){clearBulk();for(const id of bulkFields){const e=$(id);if(e.type==='checkbox')e.checked=false;else e.value='';}$('bulk-editor').hidden=false;}
 function parseCommunityText(raw,extension){
  raw=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
- if(extension==='json'){const data=JSON.parse(raw);const records=Array.isArray(data)?data:data?.cards;if(!Array.isArray(records))throw Error('JSON must contain an array of cards or a cards array.');return records;}
+ if(extension==='json'){const data=JSON.parse(raw);const records=Array.isArray(data)?data:data?.cards??(data&&Object.hasOwn(data,'id')?[data]:null);if(!Array.isArray(records))throw Error('JSON must contain an array of cards or a cards array.');return records;}
  const headers=[...raw.matchAll(/^[ \t]*CardStat[ \t]*=[ \t]*(\d+)[ \t]*;?[ \t]*(?:\n[ \t]*)?\{[ \t]*(?:\n|$)/gm)];
  const starts=[...raw.matchAll(/^[ \t]*CardStat[ \t]*=/gm)];
  if(!headers.length||headers.length!==starts.length)throw Error('Incomplete CardStat headers. Each card needs a numeric CardStat and opening brace.');
@@ -105,7 +105,7 @@ function parseCommunityText(raw,extension){
   if(!fields.CardName||fields.CardType===undefined)throw Error('Card '+source+' (line '+line+'): missing '+(!fields.CardName?'CardName':'CardType')+'.');
   const tags=typeof effect==='string'?effect.split('\n').map(x=>x.trim()).filter(Boolean).at(-1)||'':'';
   const attrs=typeof fields.CardAttributes==='string'?fields.CardAttributes.split(','):tags.includes('/')&&/^\(?[^()[\].:!?\n]+(?:\/[^()[\].:!?\n]+)+\)?$/.test(tags)?tags.replace(/^\(|\)$/g,'').split('/'):[];
-  const row={id:source,name:fields.CardName,type:fields.CardType,flavor:fields.CardFlavor??'',attributes:attrs};if(Object.hasOwn(fields,'CardText'))row.effect=effect;
+  const row={id:source,name:fields.CardName,type:fields.CardType,attributes:attrs};if(Object.hasOwn(fields,'CardFlavor'))row.flavor=fields.CardFlavor;if(Object.hasOwn(fields,'CardText'))row.effect=effect;
   for(const [k,v] of [['size','CardSize'],['power','CardPower'],['critical','CardCrit'],['defense','CardDefense']])if(fields[v]!==undefined)row[k]=fields[v];
   if(row.critical===undefined&&fields.CardCritical!==undefined)row.critical=fields.CardCritical;
   return row;
@@ -142,6 +142,32 @@ function normalizeCommunityRows(records,world){
   return {source:id,card,hasEffect:Object.hasOwn(raw,'effect')||Object.hasOwn(raw,'description')};
  });
 }
+
+function officialWorld(world){return ['hashveld','forayha','generic'].includes(world.toLowerCase());}
+function normalizeOfficialRows(records,world,live,ext,allowUpdates){
+ if(!allowUpdates)throw Error('Enable authorized updates to review existing official cards.');
+ if(!Array.isArray(records)||records.length<1||records.length>250)throw Error('Import 1–250 cards at a time.');
+ const index=new Map(live.cards.map(c=>[String(c.id),c])),seen=new Set();
+ return records.map((raw,i)=>{
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Record '+(i+1)+': expected card object.');
+  const source=String(raw.id??raw.CardStat??'').trim();
+  if(!/^[0-9]{1,12}$/.test(source))throw Error('Invalid published ID at record '+(i+1));
+  const id=String(Number(source));if(seen.has(id))throw Error('Duplicate ID '+id);seen.add(id);
+  const prior=index.get(id);
+  if(!prior||Number(id)>=100000||String(prior.collection).toLowerCase()!==world.toLowerCase())throw Error('Card '+id+': not an existing card in the selected official world.');
+  const card=JSON.parse(JSON.stringify(prior)), error=msg=>{throw Error('Card '+id+': '+msg)};
+  if(raw.type!==undefined||raw.card_type!==undefined){const v=raw.type??raw.card_type;const names={'monster':1,'item':2,'spell':3,'impact':4,'flag':5,'impact monster':6};const t=typeof v==='string'&&Object.hasOwn(names,v.toLowerCase().trim())?names[v.toLowerCase().trim()]:Number(v);if(!['number','string'].includes(typeof v)||t!==Number(prior.type))error('published type cannot change.');}
+  if(raw.collection!==undefined&&String(raw.collection).toLowerCase()!==world.toLowerCase())error('published world cannot change.');
+  if(raw.world!==undefined&&Number(raw.world)!==Number(prior.world))error('published world cannot change.');
+  const importedName=raw.name;
+  if(importedName!==undefined&&(typeof importedName!=='string'||!importedName.trim()))error('invalid imported name.');
+  for(const k of ['effect','flavor']){const v=k==='effect'?(raw.effect??raw.description):raw.flavor;if(v!==undefined){if(typeof v!=='string'||v.length>24000)error('invalid '+k);card[k]=v;}}
+  for(const k of ['size','power','critical','defense'])if(raw[k]!==undefined&&raw[k]!==''){const v=raw[k];if(v===null||!['number','string'].includes(typeof v)||String(v).trim()===''||!Number.isInteger(Number(v))||Number(v)<0||Number(v)>2147483647)error('invalid '+k);card[k]=Number(v);}
+  if(ext==='json'&&raw.attributes!==undefined){if(!Array.isArray(raw.attributes)||raw.attributes.length>100||raw.attributes.some(x=>typeof x!=='string'||x.length>120))error('invalid attributes');card.attributes=raw.attributes;}
+  return {source:id,id,prior,card,importedName:importedName&&importedName!==prior.name?importedName:null,hasEffect:Object.hasOwn(raw,'effect')||Object.hasOwn(raw,'description')};
+ });
+}
+
 async function importOrigin(key,source){const bytes=new TextEncoder().encode(JSON.stringify(['disgrace-web-bulk-v1',key,source]));const hash=await crypto.subtle.digest('SHA-256',bytes);return 'custom_'+Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('').slice(0,32);}
 for(const id of bulkFields)$(id).addEventListener('change',clearBulk);
 for(const id of ['bulk-world','bulk-key','bulk-paste'])$(id).addEventListener('input',clearBulk);
@@ -150,9 +176,8 @@ $('bulk-paste').addEventListener('input',()=>{if($('bulk-paste').value.trim())$(
 $('bulk-approve').onchange=bulkButtons;
 $('bulk-review').onclick=()=>act(async()=>{
  clearBulk();try{
- if(!editorAllowed||!token)throw Error('Sign in as an approved creator first.');
- const world=$('bulk-world').value.trim(),key=$('bulk-key').value.trim();
- if(!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$/.test(key))throw Error('Enter an import key using letters, numbers, dots, underscores or hyphens.');
+ const world=$('bulk-world').value.trim(),key=$('bulk-key').value.trim(),official=officialWorld(world);
+ if(!official&&!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$/.test(key))throw Error('Enter an import key using letters, numbers, dots, underscores or hyphens.');
  const file=$('bulk-file').files[0],paste=$('bulk-paste').value;
  let raw,ext;
  if(paste.trim()){
@@ -163,25 +188,27 @@ $('bulk-review').onclick=()=>act(async()=>{
   try{raw=await file.text();}catch(e){throw Error('Cannot read '+file.name+'. Extract it from ZIP, save a local copy, and select it again; or paste the definitions below. ('+(e.name||'File read error')+')');}
  }
  if(new TextEncoder().encode(raw).length>2097152)throw Error('Card definitions exceed 2 MiB.');
- const records=normalizeCommunityRows(parseCommunityText(raw,ext),world);
- const fresh=await rpc('community_info');if(!fresh.enabled||!fresh.approved)throw Error('Creator publishing unavailable.');
+ const fresh=token?await rpc('community_info'):{enabled:false,approved:false,administrator:false,reservations:{}};
+ if(official&&!fresh.administrator)throw Error('This is an existing official world. Choose your own custom world, or sign in with an authorized account.');
  const live=await api('/rest/v1/rpc/catalog_snapshot_v2',{});if(!Array.isArray(live?.cards)||!Number.isSafeInteger(Number(live.version)))throw Error('Invalid catalog response.');
+ const parsed=parseCommunityText(raw,ext),records=official?normalizeOfficialRows(parsed,world,live,ext,$('bulk-updates').checked):normalizeCommunityRows(parsed,world);
+ const canPublish=official?!!fresh.administrator:!!(fresh.enabled&&fresh.approved);
  const arts=new Map(),sources=new Set(records.map(r=>r.source));
  let artBytes=0;
  for(const f of $('bulk-art').files){const m=f.name.match(/^(?:n)?(\d+)\.(png|jpe?g|webp)$/i);if(!m)throw Error('Artwork filename must match a source ID: '+f.name);const id=String(Number(m[1]));if(!sources.has(id)||arts.has(id))throw Error('Unmatched or duplicate artwork: '+f.name);if(f.size<1||f.size>5*1024*1024||!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error('Invalid artwork: '+f.name);artBytes+=f.size;if(artBytes>100*1024*1024)throw Error('Artwork total exceeds 100 MiB.');let bytes;try{bytes=await f.arrayBuffer();}catch(e){throw Error('Cannot read artwork '+f.name+'. Save a local copy and select it again. ('+(e.name||'File read error')+')');}if(bytes.byteLength!==f.size)throw Error('Artwork changed while reading: '+f.name);arts.set(id,new File([bytes],f.name,{type:f.type}));}
- for(const row of records){row.origin=await importOrigin(key,row.source);const reserved=fresh.reservations?.[row.origin];row.id=reserved?String(reserved):null;row.prior=row.id?live.cards.find(c=>String(c.id)===row.id):null;row.file=arts.get(row.source)||null;if(row.prior){if(!$('bulk-updates').checked)throw Error('Source '+row.source+' already published as #'+row.id+'. Enable updates and review again.');if(Number(row.prior.type)!==row.card.type||row.prior.collection!==world)throw Error('Source '+row.source+': published type/world cannot change.');row.card.image=row.prior.image||'';if(!row.hasEffect)throw Error('Source '+row.source+': an update requires explicit effect text.');}}
- const holder=$('bulk-list');for(const row of records){const d=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent=(row.prior?'UPDATE #'+row.id:row.id?'NEW reserved #'+row.id:'NEW')+' | Source '+row.source+' | '+row.card.name;pre.style.whiteSpace='pre-wrap';pre.style.overflowWrap='anywhere';pre.textContent=JSON.stringify({after:row.card,artwork:row.file?.name||'Keep current or none',...(row.prior?{before:row.prior}:{})},null,2);d.append(summary,pre);holder.append(d);}
- bulkStage={rows:records,version:Number(live.version)};$('bulk-results').hidden=false;$('bulk-status').textContent=records.length+' cards ready for review ('+records.filter(r=>r.prior).length+' updates). Expand each row to inspect its full contents.';
+ for(const row of records){if(official){row.file=arts.get(row.source)||null;continue;}row.origin=await importOrigin(key,row.source);const reserved=fresh.reservations?.[row.origin];row.id=reserved?String(reserved):null;row.prior=row.id?live.cards.find(c=>String(c.id)===row.id):null;row.file=arts.get(row.source)||null;if(row.prior){if(!$('bulk-updates').checked)throw Error('Source '+row.source+' already published as #'+row.id+'. Enable updates and review again.');if(Number(row.prior.type)!==row.card.type||row.prior.collection!==world)throw Error('Source '+row.source+': published type/world cannot change.');row.card.image=row.prior.image||'';if(!row.hasEffect)throw Error('Source '+row.source+': an update requires explicit effect text.');}}
+ const holder=$('bulk-list');for(const row of records){const d=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent=(row.prior?'UPDATE #'+row.id:row.id?'NEW reserved #'+row.id:'NEW')+' | Source '+row.source+' | '+row.card.name;pre.style.whiteSpace='pre-wrap';pre.style.overflowWrap='anywhere';pre.textContent=JSON.stringify({after:row.card,artwork:row.file?.name||'Keep current or none',...(row.importedName?{notice:'Imported name '+row.importedName+' differs. Published name retained.'}:{}),...(row.prior?{before:row.prior}:{})},null,2);d.append(summary,pre);holder.append(d);}
+ bulkStage={rows:records,version:Number(live.version),official,canPublish};$('bulk-results').hidden=false;$('bulk-status').textContent=records.length+' cards ready for review ('+records.filter(r=>r.prior).length+' updates). Expand each row to inspect its full contents.'+(canPublish?'':' Preview only: sign in with an approved creator account and review again to publish.');
  }catch(e){$('bulk-status').textContent='IMPORT BLOCKED: '+e.message;}
 });
 $('bulk-publish').onclick=()=>act(async()=>{
- if(!bulkStage||!$('bulk-approve').checked||!editorAllowed||!token)throw Error('Review and approve the batch first.');
+ if(!bulkStage?.canPublish||!$('bulk-approve').checked||!token)throw Error('Sign in and review and approve the batch first.');
  const batch=bulkStage;try{
- const fresh=await rpc('community_info');if(!fresh.enabled||!fresh.approved)throw Error('Creator publishing unavailable.');
+ const fresh=await rpc('community_info');if(batch.official?!fresh.administrator:!(fresh.enabled&&fresh.approved))throw Error('Publishing permission unavailable.');
  const live=await api('/rest/v1/rpc/catalog_snapshot_v2',{});if(Number(live.version)!==batch.version)throw Error('Catalog changed. Review the import again.');
- const reserved=await rpc('reserve_community_cards',{p_origin_ids:batch.rows.map(x=>x.origin)});
- const payload=[];for(const row of batch.rows){const id=String(reserved[row.origin]||'');if(!/^[1-9][0-9]{5}$/.test(id)||(row.id&&row.id!==id)||payload.some(c=>c.id===id))throw Error('Unexpected reserved ID for '+row.source);const card={...row.card,id};if(row.file){$('bulk-status').textContent='Uploading artwork for '+row.source+'...';card.image=await uploadEditorArt(row.file,id);}payload.push(card);}
- const result=await rpc('publish_community_cards',{p_base_version:batch.version,p_cards:payload});clearBulk();await load();$('bulk-status').textContent='Published '+result.added+' new cards and '+result.updated+' updates. Catalog revision '+result.version+'.';$('message').textContent=$('bulk-status').textContent;
+ const reserved=batch.official?{}:await rpc('reserve_community_cards',{p_origin_ids:batch.rows.map(x=>x.origin)});
+ const payload=[];for(const row of batch.rows){const id=batch.official?row.id:String(reserved[row.origin]||'');if((!batch.official&&!/^[1-9][0-9]{5}$/.test(id))||(row.id&&row.id!==id)||payload.some(c=>String(c.id)===id))throw Error('Unexpected reserved ID for '+row.source);const card={...row.card,id};if(row.file){$('bulk-status').textContent='Uploading artwork for '+row.source+'...';card.image=await uploadEditorArt(row.file,id);}payload.push(card);}
+ const result=await rpc(batch.official?'publish_cards':'publish_community_cards',{p_base_version:batch.version,p_cards:payload});clearBulk();await load();$('bulk-status').textContent='Published '+(result.added??0)+' new cards and '+result.updated+' updates. Catalog revision '+result.version+'.';$('message').textContent=$('bulk-status').textContent;
  }catch(e){$('bulk-status').textContent='PUBLISH BLOCKED: '+e.message+' — Review again before retrying. Reserved IDs and uploaded artwork may remain.';bulkStage=null;$('bulk-approve').checked=false;}
 });
 
