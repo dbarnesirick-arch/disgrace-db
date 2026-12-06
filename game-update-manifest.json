@@ -2,14 +2,14 @@
     "schema_version":  2,
     "product":  "disgrace-buddyfight",
     "channel":  "stable",
-    "latest_version":  "0.5.0",
-    "notes":  "MECH-001 and Update Center overhaul",
+    "latest_version":  "0.5.1",
+    "notes":  "Card fixes: Black Thorn, Plague in Full Bloom, Magnitude, Terralith, Counter/ACT and Saturn.",
     "package":  {
                     "platform":  "windows",
                     "architecture":  "x86_64",
                     "format":  "embedded-pck-exe",
-                    "url":  "https://github.com/dbarnesirick-arch/disgrace-db/releases/download/v0.5.0/Disgrace-Windows-x86_64.exe",
-                    "sha256":  "c55d661e6c05629147996a734a00545cf478a5d07a1b040ccf1ea824adcf6f94",
-                    "bytes":  151348736
+                    "url":  "https://github.com/dbarnesirick-arch/disgrace-db/releases/download/v0.5.1/Disgrace-Windows-x86_64.exe",
+                    "sha256":  "373c9b78e577e6cd23768f55e63ccfc7004cf363424e4ca3e0b73a0b4b127225",
+                    "bytes":  151354920
                 }
 }
