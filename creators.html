@@ -8,10 +8,26 @@
 <section><h2>Community publishing</h2><p id="community-status">Sign in to see whether community publishing is available.</p><div id="gate" hidden><p>Community publishing is available to verified registered accounts. Older builds can still download Hashveld and Forayha, but require an upgrade to see community cards. Disabling pauses new creator publishing without removing existing cards.</p><button id="gate-toggle">Change publishing status</button></div></section><section id="card-editor" hidden><h2>Create or edit a community card</h2><p>Published cards are visible to every player. Choose New card or one of your own published cards. Cards retain their permanent IDs when edited. Effects are manual until separately implemented in the simulator.</p>
 <p id="editor-status" role="status"></p><label>Card to edit<select id="own-card"><option value="">New card</option></select></label><button id="new-community-card" type="button">New card</button>
 <form id="community-form"><label>Card ID / slot<input id="c-slot" type="number" min="1" max="999999" step="1" required placeholder="Choose an ID in your reserved range"></label><button type="button" id="c-choose-slot">Choose slot…</button><p><small>Reserve slots in <a href="#profile">Profile</a>. Existing cards keep their ID unless you move them from Profile.</small></p><label>Card name<input id="c-name" required maxlength="250"></label><label>World / archetype<input id="c-world" required maxlength="120" placeholder="Your custom world"></label><label>Card type<select id="c-type"><option value="1">Monster</option><option value="2">Item</option><option value="3">Spell</option><option value="4">Impact</option><option value="5">Flag</option><option value="6">Impact Monster</option></select></label><div class="stat-grid" id="stat-grid"><label>Size<input id="c-size" type="number" min="0" max="2147483647" step="1" value="0"></label><label>Power<input id="c-power" type="number" min="0" max="2147483647" step="1" value="0"></label><label>Critical<input id="c-critical" type="number" min="0" max="2147483647" step="1" value="0"></label><label>Defense<input id="c-defense" type="number" min="0" max="2147483647" step="1" value="0"></label></div><label>Attributes (comma-separated)<input id="c-attributes" maxlength="12000"></label><label>Card effect / costs<textarea id="c-effect" rows="8" maxlength="24000"></textarea></label><label>Flavor text<textarea id="c-flavor" rows="3" maxlength="24000"></textarea></label><label>Artwork (optional; PNG, JPG or WebP, up to 5 MiB)<input id="c-art" type="file" accept="image/png,image/jpeg,image/webp"></label><img id="c-preview" alt="Card artwork preview" hidden><p><small>For an existing card, leaving artwork empty retains the current image. Card type and world are fixed after first publication.</small></p><button id="review-community-card" type="submit">Review card</button></form>
-<div id="card-review" hidden><h3>Review before publishing</h3><pre id="card-review-text"></pre><label class="check"><input id="c-approve" type="checkbox"> I approve publishing this card to the shared catalog.</label><button id="publish-community-card" disabled>Publish reviewed card</button></div></section><section id="bulk-editor"><h2>Batch Import &amp; Publish</h2><p>Everyone can review TXT, JSON or ZIP card packages. Sign in to publish with your account permissions. Custom worlds receive creator-owned permanent IDs. Existing official worlds use published IDs and require existing administrator permission.</p>
-<label>World / archetype<input id="bulk-world" required maxlength="120" placeholder="Your custom world"></label><label>Stable import key<input id="bulk-key" required maxlength="80" placeholder="e.g. my-dragon-deck"><small>For custom worlds, reuse this key and source IDs to update the same set. Existing official worlds do not need a key.</small></label>
+<div id="card-review" hidden><h3>Review before publishing</h3><pre id="card-review-text"></pre><label class="check"><input id="c-approve" type="checkbox"> I approve publishing this card to the shared catalog.</label><button id="publish-community-card" disabled>Publish reviewed card</button></div></section><section id="bulk-editor"><h2>Batch Import &amp; Publish</h2><p>Choose a world for your TXT, JSON or ZIP package. Anyone can preview custom cards. Sign in to publish. Only administrators can review and update official cards.</p>
+<label>World / archetype
+ <select id="bulk-world" required aria-describedby="bulk-world-help">
+  <option value="">Choose an existing world or create one…</option>
+  <optgroup label="Official worlds" id="bulk-official-worlds"></optgroup>
+  <optgroup label="Existing custom worlds" id="bulk-custom-worlds" hidden></optgroup>
+  <option value="new">+ Create new world…</option>
+ </select>
+</label>
+<small id="bulk-world-help" role="status"></small>
+<div id="bulk-world-loading" role="status"><small id="bulk-world-message">Loading custom worlds…</small> <button id="bulk-world-retry" type="button" hidden>Retry</button></div>
+<label id="bulk-name-row" hidden>New world name<input id="bulk-name" maxlength="120" placeholder="Enter a custom world or archetype"></label>
+<label id="bulk-key-row" hidden>Stable import key<input id="bulk-key" maxlength="80" placeholder="e.g. my-dragon-deck" aria-describedby="bulk-key-help"><small id="bulk-key-help"></small></label>
 <label>Card definitions or complete ZIP package<input id="bulk-file" type="file" accept=".txt,.json,.zip"></label><p><small>ZIP: one TXT/JSON file plus optional numbered PNG/JPG/WebP images, including images in subfolders. Up to 100 MiB compressed.</small></p><p><small>If the browser cannot read your file, open it in a text editor and paste its contents below instead.</small></p><label>Or paste card definitions (TXT / JSON)<textarea id="bulk-paste" rows="7" placeholder="Paste CardStat definitions or a JSON array here"></textarea></label><label>Optional artwork (multiple PNG/JPG/WebP files named by source ID, e.g. n65.png)<input id="bulk-art" type="file" multiple accept=".png,.jpg,.jpeg,.webp"></label>
-<label>New card placement<select id="bulk-placement"><option value="start">Consecutive slots from a starting ID</option><option value="source">Keep the submitted IDs</option></select></label><label>First destination slot<input id="bulk-start" type="number" min="1" max="999999" step="1" placeholder="e.g. 6000"></label><button id="bulk-choose-slot" type="button">Choose starting slot…</button><p><small>New cards must fit your reserved slots. Existing mapped cards keep their IDs; use Profile to move already-published cards. Official updates ignore this setting.</small></p><label class="check"><input id="bulk-updates" type="checkbox"> Allow updates to existing cards I am authorized to manage. Official card names remain unchanged.</label>
+<div id="bulk-slots" hidden>
+ <label>New card placement<select id="bulk-placement"><option value="start">Consecutive slots from a starting ID</option><option value="source">Keep the submitted IDs</option></select></label>
+ <label>First destination slot<input id="bulk-start" type="number" min="1" max="999999" step="1" placeholder="e.g. 6000"></label><button id="bulk-choose-slot" type="button">Choose starting slot…</button>
+ <p><small>New cards must fit your reserved slots. Existing mapped cards keep their IDs. Use Profile to move already-published cards.</small></p>
+</div>
+<label class="check"><input id="bulk-updates" type="checkbox"> Allow updates to existing cards I am authorized to manage. Official card names remain unchanged.</label>
 <button id="bulk-review" type="button">Review import</button><p id="bulk-status" role="status" aria-live="polite"></p><div id="bulk-results" hidden><h3>Review every card</h3><div id="bulk-list"></div><label class="check"><input id="bulk-approve" type="checkbox"> I approve this batch and any listed authorized updates.</label><button id="bulk-publish" disabled>Publish reviewed batch</button></div><p><small>Up to 250 cards and 2 MiB of definition text per batch. No code executes. Artwork is uploaded before card publication; failed publishing can leave reserved IDs and uploaded images for retry. Existing artwork is retained unless replaced.</small></p></section><p id="message" role="status" aria-live="polite"></p>
 <script src="./disgrace-auth.js"></script>
 <script>
@@ -22,7 +38,7 @@ const $=id=>document.getElementById(id);let token='',busy=false;
 async function api(path,body,auth=false){if(auth)token=await DisgraceAuth.get();const response=await fetch(BASE+path,{method:'POST',cache:'no-store',headers:{apikey:KEY,'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});const raw=await response.text();let data;try{data=JSON.parse(raw)}catch{data=null}if(!response.ok){throw Error(data?.message||data?.msg||data?.error_description||('Request failed: '+response.status))}return data}
 const rpc=(name,body={})=>api('/rest/v1/rpc/'+name,body,true);
 function reset(){resetSlots();resetBulk();resetEditor();token='';$('login').hidden=false;$('account').hidden=true;$('admin').hidden=true;$('request').hidden=true;for(const id of ['requests','approved','suspended'])$(id).replaceChildren();$('status').textContent='';$('gate').hidden=true;$('community-status').textContent='Sign in to see whether community publishing is available.';}
-async function act(fn){if(busy)return;busy=true;$('message').textContent='';document.querySelectorAll('button').forEach(b=>b.disabled=true);for(const id of [...bulkFields,'bulk-approve'])$(id).disabled=true;try{await fn()}catch(e){$('message').textContent=e.message}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);editorButtons();for(const id of [...bulkFields,'bulk-approve'])$(id).disabled=false;bulkButtons();slotButtons()}}
+async function act(fn){if(busy)return;busy=true;$('message').textContent='';document.querySelectorAll('button').forEach(b=>b.disabled=true);for(const id of [...bulkFields,'bulk-approve'])$(id).disabled=true;try{await fn()}catch(e){$('message').textContent=e.message}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);editorButtons();for(const id of [...bulkFields,'bulk-approve'])$(id).disabled=false;syncBulkWorld();bulkButtons();slotButtons()}}
 async function load(){
  const s=await rpc('creator_status');
  $('login').hidden=true;$('account').hidden=false;
@@ -31,7 +47,7 @@ async function load(){
  for(const id of ['requests','approved','suspended'])$(id).replaceChildren();
  const community=await rpc('community_info');$('community-status').textContent=community.enabled?'Community publishing enabled. Verified registered accounts may publish here or from a compatible game.':'Community publishing locked. Existing cards remain available.';$('gate').hidden=!community.administrator;$('gate-toggle').textContent=community.enabled?'Disable community publishing':'Enable community publishing';$('gate-toggle').onclick=()=>act(async()=>{const enable=!community.enabled;if(enable&&!confirm('Enable community publishing? Confirm your game supports community cards. Published cards will be publicly visible.'))return;if(!enable&&!confirm('Pause community publishing? Existing published cards will remain available.'))return;await rpc('set_community_enabled',{p_enabled:enable});await load();$('message').textContent=enable?'Community publishing enabled.':'Community publishing paused.'});
  await loadEditor(community);
- try{await loadSlotProfile(community)}catch(e){$('slot-message').textContent='Profile unavailable: '+e.message;}
+ try{await loadSlotProfile(community)}catch(e){$('slot-message').textContent='Profile unavailable: '+e.message;if(editorCatalog)showBulkWorlds(editorCatalog);else if(worldVersion===null)await loadBulkWorlds();}
  clearBulk();$('bulk-editor').hidden=false;
  if(s.role!=='administrator')return;
  const rows=await rpc('creator_requests');
@@ -61,7 +77,7 @@ function resetEditor(){editorAllowed=false;editorCatalog=null;editorReservations
 function updateEditorStats(){const t=Number($('c-type').value);for(const k of editorFields){const enabled=[1,6].includes(t)||(t===2&&['power','critical'].includes(k));const e=$('c-'+k);e.disabled=!enabled;e.required=enabled;e.parentElement.hidden=!enabled;}}
 function selectEditorCard(origin){invalidateReview();editorForm.reset();editOrigin=origin||'custom_'+crypto.randomUUID().replaceAll('-','');const id=editorReservations[origin];$('c-slot').value=id||'';$('c-slot').readOnly=!!id;const prior=editorCatalog?.cards.find(c=>String(c.id)===String(id));$('c-world').readOnly=!!prior;$('c-type').disabled=!!prior;for(const k of ['name','world','type','attributes','effect','flavor',...editorFields]){const e=$('c-'+k);if(prior){const value=k==='world'?prior.collection:k==='attributes'?(prior.attributes||[]).join(', '):prior[k];e.value=value??(editorFields.includes(k)?0:'');}}updateEditorStats();setArtworkPreview(prior?.image||'');$('editor-status').textContent=prior?'Editing #'+id:'New card — a permanent ID will be reserved when you publish.';}
 async function loadEditor(community){editorAllowed=!!(community.enabled&&community.approved);$('card-editor').hidden=!editorAllowed;if(!editorAllowed){resetEditor();return;}try{const snapshot=await api('/rest/v1/rpc/catalog_snapshot_v2',{});if(!Array.isArray(snapshot?.cards)||!Number.isSafeInteger(Number(snapshot.version)))throw Error('Invalid live catalog response');editorCatalog=snapshot;editorReservations=community.reservations||{};const options=[new Option('New card','')];for(const [origin,id] of Object.entries(editorReservations)){const c=snapshot.cards.find(x=>String(x.id)===String(id));options.push(new Option(c?'#'+id+' — '+c.name:'#'+id+' — reserved, not published',origin));}$('own-card').replaceChildren(...options);const previous=editOrigin&&Object.hasOwn(editorReservations,editOrigin)?editOrigin:'';$('own-card').value=previous;selectEditorCard(previous);}catch(e){resetEditor();$('message').textContent='Card editor unavailable: '+e.message;}}
-function collectEditorCard(){if(!editorAllowed||!editorCatalog||!token)throw Error('Sign in with a verified account eligible to publish.');const name=$('c-name').value.trim(),collection=$('c-world').value.trim(),type=Number($('c-type').value);if(!name||name.length>250||!collection||collection.length>120||['hashveld','forayha','generic'].includes(collection.toLowerCase()))throw Error('Enter a valid card name and a non-reserved custom world.');if(![1,2,3,4,5,6].includes(type))throw Error('Invalid type.');const attributes=[...new Set($('c-attributes').value.split(',').map(s=>s.trim()).filter(Boolean))];if(attributes.length>100||attributes.some(s=>s.length>120))throw Error('Use at most 100 attributes, 120 characters each.');const effect=$('c-effect').value,flavor=$('c-flavor').value;if(effect.length>24000||flavor.length>24000)throw Error('Card text too long.');const id=editorReservations[editOrigin];const prior=id?editorCatalog.cards.find(c=>String(c.id)===String(id)):null;const card={name,collection,type,attributes,effect,flavor,image:prior?.image||''};if(prior&&(type!==Number(prior.type)||collection!==prior.collection))throw Error('Published card type and world cannot change.');for(const k of editorFields){const el=$('c-'+k);if(!el.disabled){const n=Number(el.value);if(el.value===''||!Number.isInteger(n)||n<0||n>2147483647)throw Error('Invalid '+k);card[k]=n;}else if(prior&&Number.isInteger(prior[k]))card[k]=prior[k];}const file=$('c-art').files[0]||null;if(file&&(file.size<1||file.size>5*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type)))throw Error('Choose PNG, JPG or WebP artwork up to 5 MiB.');const desired=slotNumber(id||$('c-slot').value);if(!id)validateNewSlot(desired,slotProfileData,editorCatalog,editorReservations);return {card,file,origin:editOrigin,version:Number(editorCatalog.version),id:desired};}
+function collectEditorCard(){if(!editorAllowed||!editorCatalog||!token)throw Error('Sign in with a verified account eligible to publish.');const name=$('c-name').value.trim(),collection=$('c-world').value.trim(),type=Number($('c-type').value);if(!name||name.length>250||!collection||collection.length>120||officialWorld(collection))throw Error('Enter a valid card name and a non-reserved custom world.');if(![1,2,3,4,5,6].includes(type))throw Error('Invalid type.');const attributes=[...new Set($('c-attributes').value.split(',').map(s=>s.trim()).filter(Boolean))];if(attributes.length>100||attributes.some(s=>s.length>120))throw Error('Use at most 100 attributes, 120 characters each.');const effect=$('c-effect').value,flavor=$('c-flavor').value;if(effect.length>24000||flavor.length>24000)throw Error('Card text too long.');const id=editorReservations[editOrigin];const prior=id?editorCatalog.cards.find(c=>String(c.id)===String(id)):null;const card={name,collection,type,attributes,effect,flavor,image:prior?.image||''};if(prior&&(type!==Number(prior.type)||collection!==prior.collection))throw Error('Published card type and world cannot change.');for(const k of editorFields){const el=$('c-'+k);if(!el.disabled){const n=Number(el.value);if(el.value===''||!Number.isInteger(n)||n<0||n>2147483647)throw Error('Invalid '+k);card[k]=n;}else if(prior&&Number.isInteger(prior[k]))card[k]=prior[k];}const file=$('c-art').files[0]||null;if(file&&(file.size<1||file.size>5*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type)))throw Error('Choose PNG, JPG or WebP artwork up to 5 MiB.');const desired=slotNumber(id||$('c-slot').value);if(!id)validateNewSlot(desired,slotProfileData,editorCatalog,editorReservations);return {card,file,origin:editOrigin,version:Number(editorCatalog.version),id:desired};}
 async function uploadEditorArt(file,id){const bytes=await file.arrayBuffer();const arr=new Uint8Array(bytes);const png=arr.length>=8&&[137,80,78,71,13,10,26,10].every((x,i)=>arr[i]===x);const jpg=arr.length>=3&&arr[0]===255&&arr[1]===216&&arr[2]===255;const webp=arr.length>=12&&String.fromCharCode(...arr.slice(0,4))==='RIFF'&&String.fromCharCode(...arr.slice(8,12))==='WEBP';const ext=png&&file.type==='image/png'?'png':jpg&&file.type==='image/jpeg'?'jpg':webp&&file.type==='image/webp'?'webp':'';if(!ext)throw Error('Artwork contents do not match the selected image type.');const bitmap=await createImageBitmap(file);try{if(bitmap.width*bitmap.height>16000000)throw Error('Artwork dimensions exceed 16 megapixels.');}finally{bitmap.close();}const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');const filename='n'+id+'-'+digest.slice(0,16)+'.'+ext;const publicUrl=BASE+'/storage/v1/object/public/card-artwork/'+filename;token=await DisgraceAuth.get();const res=await fetch(BASE+'/storage/v1/object/card-artwork/'+filename,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':file.type,'x-upsert':'false'},body:bytes});if(!res.ok){const raw=await res.json().catch(()=>({}));if(res.status!==409&&String(raw.statusCode)!=='409'&&raw.error!=='Duplicate')throw Error(raw.message||'Artwork upload failed: '+res.status);const existing=await fetch(publicUrl,{cache:'no-store'});if(!existing.ok)throw Error('Existing artwork could not be verified.');const existingHash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await existing.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');if(existingHash!==digest)throw Error('Existing artwork does not match the selected image.');}return publicUrl;}
 $('own-card').onchange=()=>selectEditorCard($('own-card').value);
 $('new-community-card').onclick=()=>{$('own-card').value='';selectEditorCard('');};
@@ -73,11 +89,82 @@ $('c-approve').onchange=editorButtons;
 $('publish-community-card').onclick=()=>act(async()=>{if(!reviewedCard||!$('c-approve').checked||!editorAllowed||!token)throw Error('Review and approve a card first.');const staged=reviewedCard;const fresh=await rpc('community_info');if(!fresh.enabled||!fresh.approved)throw Error('Community publishing is disabled or your account is not eligible.');const live=await api('/rest/v1/rpc/catalog_snapshot_v2',{});if(Number(live.version)!==staged.version)throw Error('Catalog changed. Refresh status and review again.');const reserved=await rpc('reserve_community_slots',{p_slots:[{origin:staged.origin,id:staged.id}]});const id=String(reserved[staged.origin]||'');if(slotNumber(id)!==staged.id)throw Error('Unexpected permanent ID.');editorReservations[staged.origin]=id;const card={...staged.card,id};if(staged.file)card.image=await uploadEditorArt(staged.file,id);const result=await rpc('publish_community_cards',{p_base_version:staged.version,p_cards:[card]});invalidateReview();await load();$('message').textContent='Card #'+id+' published. Catalog revision '+result.version+'. Players can now update their database.';});
 
 
-let bulkStage=null;
-const bulkFields=['bulk-world','bulk-key','bulk-file','bulk-paste','bulk-art','bulk-updates','bulk-placement','bulk-start'];
+const officialWorlds=['Forayha','Generic','Hashveld'];
+function officialWorld(world){return officialWorlds.some(name=>name.toLowerCase()===world.toLowerCase());}
+for(const name of officialWorlds)$('bulk-official-worlds').append(new Option(name,name));
+
+let bulkStage=null,worldVersion=null,customWorlds=new Set();
+const bulkFields=['bulk-world','bulk-name','bulk-key','bulk-file','bulk-paste','bulk-art','bulk-updates','bulk-placement','bulk-start'];
+function syncBulkWorld(){
+ const value=$('bulk-world').value,creating=value==='new',custom=creating||value.startsWith('custom:');
+ $('bulk-name-row').hidden=!creating;
+ $('bulk-name').required=creating;
+ $('bulk-name').disabled=busy||!creating;
+ $('bulk-key-row').hidden=$('bulk-slots').hidden=!custom;
+ $('bulk-key').required=custom;
+ for(const id of ['bulk-key','bulk-placement','bulk-start','bulk-choose-slot'])$(id).disabled=busy||!custom;
+ $('bulk-world-help').textContent=officialWorld(value)
+  ?'Official update. Use an administrator account and check Allow updates below. Published IDs stay the same. No import key is needed.'
+  :creating?'The new world will appear in the catalog when you publish its first cards.':'';
+ $('bulk-key-help').textContent=creating
+  ?'Choose a key for this set and keep it for future updates. Start with a letter or number. Use only letters, numbers, dots, underscores or hyphens.'
+  :'Updating a set? Reuse its original key and source IDs. Use a different key only for a new set.';
+}
+function showBulkWorlds(snapshot){
+ const version=Number(snapshot?.version);
+ if(!Array.isArray(snapshot?.cards)||!Number.isSafeInteger(version))throw Error('Invalid catalog response.');
+ if(worldVersion!==null&&version<worldVersion)return;
+ const select=$('bulk-world'),group=$('bulk-custom-worlds'),previous=select.value;
+ customWorlds=new Set(snapshot.cards.map(card=>card.collection).filter(name=>
+  typeof name==='string'&&name.trim()&&name.length<=120&&!officialWorld(name.trim())));
+ group.replaceChildren(...Array.from(customWorlds).sort((a,b)=>a.localeCompare(b)).map(name=>new Option(name,'custom:'+name)));
+ group.hidden=!customWorlds.size;
+ worldVersion=version;
+ $('bulk-world-loading').hidden=true;
+ if(previous.startsWith('custom:')&&!customWorlds.has(previous.slice('custom:'.length))){
+  select.value='';
+  clearBulk();
+  $('bulk-key').value='';
+  $('bulk-start').value='';
+  $('bulk-status').textContent='That world is no longer listed. Choose an existing world or create one.';
+ }else select.value=previous;
+ syncBulkWorld();
+}
+async function loadBulkWorlds(){
+ $('bulk-world-message').textContent='Loading custom worlds…';
+ $('bulk-world-retry').hidden=true;
+ try{showBulkWorlds(await api('/rest/v1/rpc/catalog_snapshot_v2',{}));}
+ catch{
+  $('bulk-world-message').textContent='Could not load existing custom worlds.';
+  $('bulk-world-retry').hidden=false;
+ }
+}
+function validateNewWorldName(world){
+ if(!world||world.length>120)throw Error('Enter a new world name of up to 120 characters.');
+ if(officialWorld(world)||Array.from(customWorlds).some(name=>name.trim().toLowerCase()===world.toLowerCase()))
+  throw Error('That world already exists. Select it from the World / archetype list.');
+}
+function readBulkWorld(){
+ const value=$('bulk-world').value;
+ if(!value)throw Error('Choose an existing world or select Create new world.');
+ if(officialWorld(value))return {world:value,official:true};
+ const creating=value==='new',world=creating?$('bulk-name').value.trim():value.slice('custom:'.length);
+ if(creating)validateNewWorldName(world);
+ const key=$('bulk-key').value.trim();
+ if(!key)throw Error(creating?'Choose a stable import key for this new set.':'Enter the stable import key. For updates, reuse the original key for this set.');
+ if(!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$/.test(key))throw Error('Start the import key with a letter or number. Use only letters, numbers, dots, underscores or hyphens (up to 80 characters).');
+ return {world,key,official:false,creating};
+}
+$('bulk-world-retry').onclick=()=>act(loadBulkWorlds);
+$('bulk-world').addEventListener('change',()=>{
+ $('bulk-key').value='';
+ $('bulk-start').value='';
+ syncBulkWorld();
+});
+syncBulkWorld();
 function bulkButtons(){$('bulk-publish').disabled=busy||!bulkStage?.canPublish||!$('bulk-approve').checked;}
 function clearBulk(){bulkStage=null;$('bulk-results').hidden=true;$('bulk-approve').checked=false;$('bulk-list').replaceChildren();$('bulk-status').textContent='';bulkButtons();}
-function resetBulk(){clearBulk();for(const id of bulkFields){const e=$(id);if(e.type==='checkbox')e.checked=false;else e.value=id==='bulk-placement'?'start':'';}$('bulk-editor').hidden=false;}
+function resetBulk(){clearBulk();for(const id of bulkFields){const e=$(id);if(e.type==='checkbox')e.checked=false;else e.value=id==='bulk-placement'?'start':'';}syncBulkWorld();$('bulk-editor').hidden=false;}
 const basename=name=>name.split('/').at(-1);
 function fail(message){throw Error(message)}
 const crcTable=Uint32Array.from({length:256},(_,n)=>{let c=n;for(let i=0;i<8;i++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0;});function crc32(bytes){let c=0xFFFFFFFF;for(const x of bytes)c=crcTable[(c^x)&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
@@ -141,7 +228,7 @@ function parseCommunityText(raw,extension){
  });
 }
 function normalizeCommunityRows(records,world){
- if(!world||world.length>120||['hashveld','forayha','generic'].includes(world.toLowerCase()))throw Error('Choose a non-reserved custom world.');
+ if(!world||world.length>120||officialWorld(world))throw Error('Choose a non-reserved custom world.');
  if(records.length<1||records.length>250)throw Error('Import 1–250 cards at a time.');
  const seen=new Set();
  return records.map((raw,i)=>{
@@ -172,7 +259,6 @@ function normalizeCommunityRows(records,world){
  });
 }
 
-function officialWorld(world){return ['hashveld','forayha','generic'].includes(world.toLowerCase());}
 function normalizeOfficialRows(records,world,live,ext,allowUpdates){
  if(!allowUpdates)throw Error('Enable authorized updates to review existing official cards.');
  if(!Array.isArray(records)||records.length<1||records.length>250)throw Error('Import 1–250 cards at a time.');
@@ -199,19 +285,21 @@ function normalizeOfficialRows(records,world,live,ext,allowUpdates){
 
 async function importOrigin(key,source){const bytes=new TextEncoder().encode(JSON.stringify(['disgrace-web-bulk-v1',key,source]));const hash=await crypto.subtle.digest('SHA-256',bytes);return 'custom_'+Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('').slice(0,32);}
 for(const id of bulkFields)$(id).addEventListener('change',clearBulk);
-for(const id of ['bulk-world','bulk-key','bulk-paste','bulk-start'])$(id).addEventListener('input',clearBulk);
+for(const id of ['bulk-world','bulk-name','bulk-key','bulk-paste','bulk-start'])$(id).addEventListener('input',clearBulk);
 $('bulk-file').addEventListener('change',()=>{if($('bulk-file').files.length)$('bulk-paste').value='';});
 $('bulk-paste').addEventListener('input',()=>{if($('bulk-paste').value.trim())$('bulk-file').value='';});
 $('bulk-approve').onchange=bulkButtons;
 $('bulk-review').onclick=()=>act(async()=>{
  clearBulk();try{
- const world=$('bulk-world').value.trim(),key=$('bulk-key').value.trim(),official=officialWorld(world);
- if(!official&&!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$/.test(key))throw Error('Enter an import key using letters, numbers, dots, underscores or hyphens.');
+ const {world,key,official,creating}=readBulkWorld();
  const {raw,ext,art:zipArt}=await readBulkInput($('bulk-file').files[0],$('bulk-paste').value);
  if(new TextEncoder().encode(raw).length>2097152)throw Error('Card definitions exceed 2 MiB.');
  const fresh=token?await rpc('community_info'):{enabled:false,approved:false,administrator:false,reservations:{}};
- if(official&&!fresh.administrator)throw Error('This is an existing official world. Choose your own custom world, or sign in with an authorized account.');
- const live=await api('/rest/v1/rpc/catalog_snapshot_v2',{});if(!Array.isArray(live?.cards)||!Number.isSafeInteger(Number(live.version)))throw Error('Invalid catalog response.');
+ if(official&&!fresh.administrator)throw Error('Sign in with an administrator account to update '+world+'.');
+ const live=await api('/rest/v1/rpc/catalog_snapshot_v2',{});
+ showBulkWorlds(live);
+ if(!$('bulk-world').value)return;
+ if(creating)validateNewWorldName(world);
  const parsed=parseCommunityText(raw,ext),records=official?normalizeOfficialRows(parsed,world,live,ext,$('bulk-updates').checked):normalizeCommunityRows(parsed,world);
  const canPublish=official?!!fresh.administrator:!!(fresh.enabled&&fresh.approved);
  const arts=new Map(),sources=new Set(records.map(r=>r.source));
@@ -269,7 +357,7 @@ async function loadSlotProfile(community){
  for(const range of profile.ranges||[]){const row=document.createElement('p');row.textContent='#'+range.first+'–'+range.last+' · '+(range.mine?'Your reservation':range.owner);
  if(range.mine){const b=document.createElement('button');b.textContent='Release unused range';b.onclick=()=>act(async()=>{if(!confirm('Release unused range '+range.first+'–'+range.last+'?'))return;await rpc('release_slot_range',{p_first:range.first,p_last:range.last});await loadSlotProfile(await rpc('community_info'));});row.append(' ',b);} $('slot-ranges').append(row);}
  if(!(profile.ranges||[]).length)$('slot-ranges').textContent='No custom slot ranges reserved yet.';
- const snap=await api('/rest/v1/rpc/catalog_snapshot_v2',{});const owned=new Set((profile.owned_ids||Object.values(community.reservations||{})).map(String));profileCards=(snap.cards||[]).filter(c=>owned.has(String(c.id))).sort((a,b)=>Number(a.id)-Number(b.id));showOwnedCards();
+ const snap=await api('/rest/v1/rpc/catalog_snapshot_v2',{});showBulkWorlds(snap);const owned=new Set((profile.owned_ids||Object.values(community.reservations||{})).map(String));profileCards=(snap.cards||[]).filter(c=>owned.has(String(c.id))).sort((a,b)=>Number(a.id)-Number(b.id));showOwnedCards();
 }
 $('slot-reserve').onclick=()=>act(async()=>{try{const first=rangeNumber($('slot-first').value),last=rangeNumber($('slot-last').value||first);if(last<first)throw Error('Last slot must not precede first slot.');await rpc('reserve_slot_range',{p_first:first,p_last:last});await loadSlotProfile(await rpc('community_info'));$('slot-message').textContent='Reserved #'+first+'–'+last+'.';}catch(e){$('slot-message').textContent='RESERVATION BLOCKED: '+e.message;return;} const first=rangeNumber($('slot-first').value),last=rangeNumber($('slot-last').value||first);await offerOutsideMove({first,last});});
 $('slot-reload').onclick=()=>act(async()=>{await loadSlotProfile(await rpc('community_info'));});
@@ -328,6 +416,7 @@ $('resend').onclick=()=>act(async()=>{const email=$('email').value.trim();if(!em
 $('apply').onclick=()=>act(async()=>{await rpc('request_creator',{p_display_name:$('name').value.trim()});await load();$('message').textContent='Public creator name saved.'});
 $('refresh').onclick=()=>act(load);
 $('signout').onclick=()=>act(async()=>{try{await DisgraceAuth.signOut()}finally{reset();$('message').textContent='Signed out.'}});
-if(DisgraceAuth.hasSession())act(async()=>{try{token=await DisgraceAuth.get();await load()}catch(e){reset();throw e}});
+if(DisgraceAuth.hasSession())act(async()=>{try{token=await DisgraceAuth.get();await load()}catch(e){reset();await loadBulkWorlds();throw e}});
+else loadBulkWorlds();
 const callback=new URLSearchParams(location.hash.slice(1));if(callback.has('error')||callback.has('access_token')){const failed=callback.has('error');history.replaceState(null,'',location.pathname);$('message').textContent=failed?'Confirmation link could not be used. Try signing in first; if your email is still unconfirmed, request a fresh confirmation email.':'Confirmation returned successfully. Sign in using your email and password.';}
 </script></body></html>
